@@ -1,0 +1,251 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081426">
+  <title>CyberGuard · Register</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/register.css">
+
+  <style>
+    /* Annual revenue field */
+    .revenue-hint {
+      display: block;
+      margin-top: 7px;
+      color: #7f8cab;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .revenue-limit {
+      color: #57e5bb;
+      font-weight: 700;
+    }
+
+    .revenue-error {
+      color: #ff9aa5;
+    }
+
+    .revenue-input-wrap {
+      position: relative;
+    }
+
+    .revenue-input-wrap span {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #8fd6ff;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .revenue-input-wrap input {
+      padding-left: 42px !important;
+      width: 100%;
+    }
+
+    #msg {
+      white-space: pre-line;
+    }
+  </style>
+</head>
+
+<body class="register-page">
+  <header class="site-header">
+    <a class="brand" href="business.html">
+      <span class="brand-mark">◈</span>
+      <span>CYBERGUARD</span>
+    </a>
+
+    <div class="header-actions">
+      <a class="nav-login" href="login.html">Login</a>
+      <a class="nav-cta active" href="register.html" aria-current="page">
+        Register your business <span>↗</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="register-layout">
+
+    <section class="register-info">
+      <div class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        GET STARTED
+      </div>
+
+      <h1>Secure your business<br><span>with CyberGuard.</span></h1>
+
+      <p class="register-intro">
+        Everything you need to manage cybersecurity risks and incidents in one place.
+      </p>
+
+      <div class="feature-list" id="features">
+        <article class="feature-item">
+          <span class="feature-icon">♧</span>
+          <div>
+            <h3>Identify cyber risks</h3>
+            <p>Assess your business risks, understand their impact, and prioritize what needs attention.</p>
+          </div>
+        </article>
+
+        <article class="feature-item">
+          <span class="feature-icon">✧</span>
+          <div>
+            <h3>Ensure compliance</h3>
+            <p>Monitor security controls and keep important compliance activities organized.</p>
+          </div>
+        </article>
+
+        <article class="feature-item">
+          <span class="feature-icon">⬡</span>
+          <div>
+            <h3>Built-in security awareness</h3>
+            <p>Help your team build safer habits with practical cybersecurity awareness resources.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="register-bottom-links">
+        <a href="#terms">Terms</a><span>·</span>
+        <a href="#privacy">Privacy</a><span>·</span>
+        <a href="#help">Help</a>
+        <span class="language">◎ &nbsp; English⌄</span>
+      </div>
+    </section>
+
+    <section class="register-card">
+      <h2>Create an <span>account.</span></h2>
+
+      <p class="register-card-subtitle">
+        Register your business to get started with CyberGuard.
+      </p>
+
+      <p class="oauth-note" id="oauthNote" hidden></p>
+
+      <form id="f" autocomplete="off">
+
+        <div class="form-two-col">
+          <label>
+            Full name
+            <input name="owner" required placeholder="Your full name" autocomplete="name">
+          </label>
+
+          <label>
+            Business name
+            <input name="biz" required placeholder="Business name" autocomplete="organization">
+          </label>
+        </div>
+
+        <label>
+          Business type
+          <input name="type" placeholder="e.g. Retail, Food service, IT">
+        </label>
+
+        <label>
+          Business address
+          <input name="address" placeholder="Business address" autocomplete="street-address">
+        </label>
+
+        <label>
+          Contact number
+          <input name="contact" type="tel" placeholder="e.g. 09XX XXX XXXX" autocomplete="tel">
+        </label>
+
+        <!-- Annual revenue qualification -->
+        <label>
+          Annual Business Revenue (PHP)
+
+          <div class="revenue-input-wrap">
+            <span>₱</span>
+            <input
+              name="annual_revenue"
+              type="number"
+              min="0"
+              max="3000000"
+              step="0.01"
+              required
+              placeholder="e.g. 1500000"
+              inputmode="decimal"
+            >
+          </div>
+
+          <small class="revenue-hint">
+            Maximum eligible annual revenue:
+            <span class="revenue-limit">₱3,000,000 per year.</span>
+            Businesses exceeding this limit cannot register.
+          </small>
+        </label>
+
+        <label>
+          Email
+          <input
+            name="email"
+            type="email"
+            required
+            placeholder="Email address"
+            autocomplete="email"
+            readonly
+            onfocus="this.removeAttribute('readonly')"
+          >
+        </label>
+
+        <label id="passwordField">
+          Password
+          <div class="password-wrap">
+            <input
+              name="password"
+              type="password"
+              required
+              minlength="10"
+              placeholder="Create a password"
+              autocomplete="new-password"
+              readonly
+              onfocus="this.removeAttribute('readonly')"
+            >
+            <button type="button" class="show-password" aria-label="Show password">◉</button>
+          </div>
+        </label>
+
+        <small class="password-hint" id="passwordHint">Minimum length is 10 characters.</small>
+
+        <label class="terms-check">
+          <input name="terms" type="checkbox" required>
+          <span>
+            By creating an account, you agree to the
+            <a href="#terms">Terms of Service</a> and Privacy Policy.
+          </span>
+        </label>
+
+        <button class="register-submit" type="submit">
+          Create account
+        </button>
+
+        <p class="err" id="msg" role="alert" aria-live="polite"></p>
+      </form>
+
+      <div class="or-divider" id="orDivider"><span>Or continue with</span></div>
+
+      <div class="register-social" id="socialSignup">
+        <button type="button" data-provider="google" aria-label="Sign up with Google">G</button>
+        <button type="button" data-provider="facebook" aria-label="Sign up with Facebook">f</button>
+        <button type="button" data-provider="apple" aria-label="Sign up with Apple">●</button>
+      </div>
+
+      <p class="have-account">
+        Have an account? <a href="login.html">Log in</a>
+      </p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/register-auth.js"></script>
+</body>
+</html>

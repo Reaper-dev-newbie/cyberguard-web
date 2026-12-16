@@ -1,0 +1,48 @@
+CYBERGUARD — SUPABASE CONNECTION SETUP
+
+FILES
+- login.html / register.html: keep your current visual markup and CSS.
+- js/login-auth.js / js/register-auth.js: authentication and role-based routing.
+- js/supabase-config.js: public Supabase URL + anon key placeholders.
+- js/common.js: shared Supabase client.
+- superadmin.html / superadmin.css / superadmin.js: connected Super Admin portal.
+- cyberguard_supabase_additive_patch.sql: additive RLS policies + signup trigger.
+
+1) Copy all JS files and the Super Admin files into public/frontend/.
+2) Keep your existing CSS files in public/frontend/css/ (login.css, register.css, home.css).
+3) In js/supabase-config.js, replace YOUR_SUPABASE_PROJECT_URL and YOUR_SUPABASE_ANON_PUBLIC_KEY.
+   Use Project URL and anon/public key only. NEVER use service_role in frontend files.
+4) Run cyberguard_supabase_additive_patch.sql once in Supabase SQL Editor.
+   This is an additive patch; it does not reset or drop your existing tables/data/RPCs.
+5) In login.html, after the Supabase CDN script, include:
+   <script src="js/supabase-config.js"></script>
+   <script src="js/common.js"></script>
+   <script src="js/login-auth.js" defer></script>
+   Remove the old inline authentication script.
+6) In register.html, after the Supabase CDN script, include:
+   <script src="js/supabase-config.js"></script>
+   <script src="js/common.js"></script>
+   <script src="js/register-auth.js" defer></script>
+   Remove the old inline authentication script.
+7) superadmin.html is already wired to load Supabase + js/common.js + superadmin.js.
+8) Ensure the first Super Admin Auth user has a profile row:
+   insert into public.profiles(id, full_name, role, business_id)
+   values ('AUTH_USER_UUID', 'Platform Admin', 'super_admin', null);
+   Replace AUTH_USER_UUID with that Auth user's UUID. Run this only for the intended admin account.
+9) Serve through your existing local web server (for example http://localhost:3000/); do not open the HTML file directly.
+
+REGISTRATION FLOW
+- New business owner signs up using email/password.
+- The SQL trigger creates a businesses row with status='pending' and a profiles row with role='business_owner'.
+- Super Admin reviews and approves the business from Client Management.
+- Social sign-in (Google / Facebook / Apple) buttons on login and register start Supabase OAuth and redirect back to the same page. A social account with no CyberGuard profile continues to the business-details form on register.html and creates a pending business. Providers must be enabled in the Supabase Dashboard first — see OAUTH-SETUP.md in the project root.
+
+ROLE ROUTING
+- super_admin -> superadmin.html
+- business_owner / business_admin / employee -> /dashboard
+
+CURRENT SCHEMA LIMITS
+- Threat/intrusion/malware pages explicitly show Not connected because the saved SQL schema has no endpoint, antivirus, or network IDS event tables/integrations.
+- Activity Logs show in-app activity_logs only; not network traffic monitoring.
+- Super Admin global notifications are not configured in the saved schema.
+- Payment approval calls the existing approve_payment RPC. Use only after checking the payment record and proof.

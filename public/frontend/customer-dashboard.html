@@ -1,0 +1,530 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#081426">
+
+    <title>CyberGuard | Customer Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <link rel="stylesheet" href="css/customer-dashboard.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">C</div>
+            <h2>Cyber<span>Guard</span></h2>
+        </div>
+
+        <div class="workspace-label">WORKSPACE</div>
+
+        <nav class="navigation">
+
+            <a href="#overview" class="nav-link active" data-page="overview">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="#risk" class="nav-link" data-page="risk">
+                <span>◈</span> Risk Assessment
+            </a>
+
+            <a href="#checklist" class="nav-link" data-page="checklist">
+                <span>☑</span> Control Checklist
+            </a>
+
+            <a href="#activity" class="nav-link" data-page="activity">
+                <span>⌁</span> Activity Monitoring
+            </a>
+
+            <a href="#incidents" class="nav-link" data-page="incidents">
+                <span>⚑</span> Incident Management
+            </a>
+
+            <a href="#awareness" class="nav-link" data-page="awareness">
+                <span>▤</span> Awareness Center
+            </a>
+
+            <a href="#reports" class="nav-link" data-page="reports"><span>▤</span> Reports</a>
+            <a href="#messages" class="nav-link" data-page="messages"><span>✉</span> Messages <span class="notification-count" id="sidebarMessageCount" hidden>0</span></a>
+
+            <a href="#notifications" class="nav-link" data-page="notifications">
+                <span>♧</span>
+                Notifications
+                <span class="notification-count" id="sidebarNotificationCount" hidden>0</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <a href="#profile" class="nav-link" data-page="profile">
+                <span>⚙</span> Business Profile
+            </a>
+
+            <button type="button" class="nav-link logout-button" id="logoutBtn">
+                <span>↪</span> Logout
+            </button>
+
+            <div class="sidebar-user">
+                <div class="user-avatar">BO</div>
+
+                <div class="user-info">
+                    <strong id="sidebarUser">Business Owner</strong>
+                    <small id="sidebarBusiness">Your Business</small>
+                </div>
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <button type="button" class="mobile-menu" id="mobileMenu"
+                aria-label="Open navigation menu">
+                ☰
+            </button>
+
+            <div class="breadcrumb">
+                Workspace <span>/</span>
+                <strong id="pageTitle">Dashboard</strong>
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="secure-status">
+                    <span></span> Secure Workspace
+                </div>
+
+                <button
+                    type="button"
+                    class="notification-button"
+                    id="notificationBtn"
+                    aria-label="Notifications"
+                    title="Open notifications"
+                >
+                    ♧
+                    <i></i>
+                </button>
+
+                <div class="top-avatar">BO</div>
+
+            </div>
+
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <div class="content">
+
+            <!-- DASHBOARD OVERVIEW -->
+            <section class="page active" id="page-overview">
+
+                <div class="welcome-section">
+
+                    <div>
+                        <p class="eyebrow">CUSTOMER PORTAL</p>
+
+                        <h1>
+                            Good day,
+                            <span id="welcomeName">Business Owner</span>.
+                        </h1>
+
+                        <p class="subtitle">
+                            Here's your business cybersecurity overview.
+                        </p>
+                    </div>
+
+                    <div class="date-display" id="currentDate"></div>
+
+                </div>
+
+                <div class="business-banner">
+
+                    <div class="business-icon">⬡</div>
+
+                    <div class="business-details">
+                        <small>BUSINESS WORKSPACE</small>
+                        <h2 id="businessName">Your Business</h2>
+                        <p>Your cybersecurity information and monitoring.</p>
+                    </div>
+
+                    <div class="account-status">
+                        <span></span> Account Active
+                    </div>
+
+                </div>
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Security Summary</h2>
+                        <p>Overview of your current security posture.</p>
+                    </div>
+
+                    <button type="button" class="text-button" data-go="risk">
+                        View Risk Assessment →
+                    </button>
+                </div>
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <div class="stat-heading">
+                            <span>Overall Risk Level</span>
+                            <div class="stat-icon purple">◇</div>
+                        </div>
+                        <h2>Moderate</h2>
+                        <p class="stat-description">
+                            <span class="dot yellow"></span>
+                            Needs regular review
+                        </p>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-heading">
+                            <span>Open Incidents</span>
+                            <div class="stat-icon red">⚑</div>
+                        </div>
+                        <h2>02</h2>
+                        <p class="stat-description">
+                            <span class="dot red-dot"></span>
+                            Requires attention
+                        </p>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-heading">
+                            <span>Controls Completed</span>
+                            <div class="stat-icon green">✓</div>
+                        </div>
+                        <h2>18<span class="total">/24</span></h2>
+                        <div class="progress">
+                            <div style="width:75%"></div>
+                        </div>
+                        <p class="stat-description">75% completion</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-heading">
+                            <span>Monitored Activities</span>
+                            <div class="stat-icon blue">⌁</div>
+                        </div>
+                        <h2>128</h2>
+                        <p class="stat-description">
+                            <span class="dot green-dot"></span>
+                            Activity records received
+                        </p>
+                    </div>
+
+                </div>
+
+                    <div class="quick-actions">
+                    <button type="button" data-go="risk"><b>◇ Assess a risk</b><small>Score likelihood and impact</small></button>
+                    <button type="button" data-go="incidents"><b>⚑ Report an incident</b><small>Record what happened</small></button>
+                    <button type="button" data-go="checklist"><b>✓ Review checklist</b><small>Update your safeguards</small></button>
+                    <button type="button" data-go="awareness"><b>✧ Take a lesson</b><small>Build safer habits</small></button>
+                </div>
+
+            </section>
+
+            <!-- RISK ASSESSMENT -->
+            <section class="page" id="page-risk"></section>
+
+            <!-- CONTROL CHECKLIST -->
+            <section class="page" id="page-checklist"></section>
+
+            <!-- ACTIVITY MONITORING -->
+            <section class="page" id="page-activity"></section>
+
+            <!-- INCIDENT MANAGEMENT -->
+            <section class="page" id="page-incidents"></section>
+
+            <!-- AWARENESS CENTER -->
+            <section class="page" id="page-awareness"></section>
+
+            <!-- NOTIFICATIONS -->
+            <section class="page" id="page-reports"></section>
+<section class="page" id="page-notifications">
+
+                <div class="page-heading">
+                    <p class="eyebrow">CUSTOMER COMMUNICATION</p>
+                    <h1>Notifications</h1>
+                    <p>Messages and important updates from CyberGuard Super Admin.</p>
+                </div>
+
+                <div class="panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Your Notifications</h3>
+                            <p id="notificationSummary">Loading notifications...</p>
+                        </div>
+
+                        <div class="notification-actions">
+
+                            <button type="button" class="outline-button" id="refreshNotifications">
+                                ↻ Refresh
+                            </button>
+
+                            <button type="button" class="outline-button" id="markAllNotificationsRead">
+                                ✓ Mark All as Read
+                            </button>
+
+                        </div>
+                    </div>
+
+                    <div id="notificationList" class="notification-list" aria-live="polite">
+                        <div class="notification-empty">
+                            <div class="notification-empty-icon">♧</div>
+                            <h3>Loading notifications...</h3>
+                            <p>Please wait while we retrieve your messages.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+           
+<!-- TWO-WAY MESSAGES -->
+<section class="page" id="page-messages">
+
+    <div class="page-heading">
+        <p class="eyebrow">CUSTOMER COMMUNICATION</p>
+        <h1>Messages</h1>
+        <p>Makipag-usap nang direkta sa CyberGuard Super Admin.</p>
+    </div>
+
+    <div class="cg-customer-messaging-layout">
+
+        <!-- SUPER ADMIN CONTACT -->
+        <aside class="cg-customer-contact">
+
+            <div class="cg-customer-contact-heading">
+                <h3>Support Contact</h3>
+                <span class="cg-customer-online-dot"></span>
+            </div>
+
+            <div class="cg-customer-contact-card">
+
+                <div class="cg-customer-contact-avatar">
+                    SA
+                </div>
+
+                <div class="cg-customer-contact-info">
+                    <strong>CyberGuard Super Admin</strong>
+                    <small>Platform Administrator</small>
+                </div>
+
+                <span class="cg-customer-contact-status">
+                    Support
+                </span>
+
+            </div>
+
+            <div class="cg-customer-contact-description">
+                <div class="cg-customer-info-icon">✉</div>
+                <strong>Private Conversation</strong>
+                <p>
+                    Ang iyong mga mensahe ay direktang ipinapadala
+                    sa CyberGuard Super Admin.
+                </p>
+            </div>
+
+            <div class="cg-customer-security-note">
+                <span>♧</span>
+                <div>
+                    <strong>Secure Communication</strong>
+                    <small>
+                        Your conversation is handled through
+                        the CyberGuard messaging system.
+                    </small>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- CHAT PANEL -->
+        <div class="cg-customer-chat-panel">
+
+            <div class="cg-customer-chat-header">
+
+                <div class="cg-customer-chat-person">
+
+                    <div class="cg-customer-chat-avatar">
+                        SA
+                    </div>
+
+                    <div>
+                        <h3>CyberGuard Super Admin</h3>
+                        <p id="cgCustomerMessageStatus">
+                            Connecting to messaging service...
+                        </p>
+                    </div>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="cg-customer-refresh"
+                    id="cgCustomerRefresh"
+                    title="Refresh messages"
+                >
+                    ↻ Refresh
+                </button>
+
+            </div>
+
+            <div class="cg-customer-chat-label">
+                <span></span>
+                PRIVATE CONVERSATION
+                <span></span>
+            </div>
+
+            <div
+                id="cgCustomerThread"
+                class="cg-customer-thread"
+                aria-live="polite"
+            >
+                <p class="cg-chat-empty">Loading messages...</p>
+            </div>
+
+            <form
+                id="cgCustomerMessageForm"
+                class="cg-customer-compose"
+            >
+
+                <textarea
+                    id="cgCustomerMessageInput"
+                    required
+                    maxlength="5000"
+                    placeholder="Write your message to Super Admin..."
+                    aria-label="Write your message"
+                ></textarea>
+
+                <button type="submit" class="cg-customer-send">
+                    <span>Send Message</span>
+                    <span>➤</span>
+                </button>
+
+            </form>
+
+            <div class="cg-customer-compose-footer">
+                <span>Private CyberGuard messaging</span>
+                <span>Maximum 5,000 characters</span>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+            <!-- BUSINESS PROFILE -->
+            <section class="page" id="page-profile">
+
+                <div class="page-heading">
+                    <p class="eyebrow">ACCOUNT SETTINGS</p>
+                    <h1>Business Profile</h1>
+                    <p>View your registered business information.</p>
+                </div>
+
+                <div class="panel profile-panel">
+
+                    <div class="profile-icon">⬡</div>
+
+                    <div>
+                        <small>BUSINESS NAME</small>
+                        <h2 id="profileBusiness">Your Business</h2>
+                        <p>Customer / Business Owner Account</p>
+                    </div>
+
+                    <div class="profile-divider"></div>
+
+                    <div class="profile-field">
+                        <small>Account Role</small>
+                        <strong id="profileRole">Business Owner</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <small>Workspace Access</small>
+                        <strong>Own Business Only</strong>
+                    </div>
+
+                    <div class="profile-field">
+                        <small>Security Monitoring</small>
+                        <strong>CyberGuard Connection Preview</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- FOOTER -->
+            <footer class="footer">
+                <span>© 2026 CyberGuard. All rights reserved.</span>
+                <span>Protecting your business, one layer at a time.</span>
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modalBackdrop">
+
+    <div class="modal">
+
+        <button type="button" class="modal-close" id="modalClose" aria-label="Close modal">
+            ×
+        </button>
+
+        <p class="eyebrow">CYBERGUARD</p>
+
+        <h2 id="modalTitle">Feature Preview</h2>
+
+        <p id="modalMessage">
+            This feature will be connected to the backend.
+        </p>
+
+        <button type="button" class="primary-button" id="modalOk">
+            Okay
+        </button>
+
+    </div>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- SUPABASE CONNECTION: KEEP THIS ORDER -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/customer-dashboard.js"></script>
+<script src="js/customer-messaging.js"></script>
+<script src="js/customer-embed.js"></script>
+<script src="js/customer-security.js"></script>
+
+</body>
+</html>

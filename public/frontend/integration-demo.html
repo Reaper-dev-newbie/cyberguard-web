@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample Business System (CyberGuard demo)</title>
+<style>
+  body{font-family:Inter,system-ui,sans-serif;background:#f4f7fc;color:#17243a;margin:0;padding:40px 16px}
+  .box{max-width:420px;margin:0 auto;background:#fff;border:1px solid #e7edf5;border-radius:12px;padding:28px;box-shadow:0 12px 35px rgba(20,39,71,.06)}
+  h1{font-size:18px;margin:0 0 6px} p.note{font-size:12px;color:#718096;margin:0 0 18px}
+  label{display:block;font-size:13px;margin:12px 0 4px}
+  input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #dbe4f0;border-radius:9px}
+  button{margin-top:16px;width:100%;padding:11px;border:0;border-radius:9px;background:#477df0;color:#fff;font-weight:600;cursor:pointer}
+  #log{margin-top:18px;font-size:13px;line-height:1.7;white-space:pre-wrap;background:#f8faff;border-radius:9px;padding:12px;min-height:20px}
+  .small{font-size:11px;color:#718096;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Sample Business System</h1>
+  <p class="note">Demo of a client system sending login events to CyberGuard. It records events only and does not create incidents automatically.</p>
+  <label>Email</label><input id="email" type="email" value="staff@example.com">
+  <label>Password</label><input id="pass" type="password" value="demo">
+  <label>CyberGuard API key</label><input id="key" placeholder="cg_...">
+  <button id="login">Sign in</button>
+  <button id="logout" style="background:#64758d">Sign out</button>
+  <div id="log"></div>
+  <p class="small">Demo only. Accepts "demo" as the password. Real systems must keep the API key on their server, not in the browser.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/supabase-config.js"></script>
+<script>
+  const sb = window.supabase.createClient(CYBERGUARD_SUPABASE.url, CYBERGUARD_SUPABASE.anonKey);
+  const log = t => document.getElementById('log').textContent += t + '\n';
+
+  // Calls CyberGuard's integration_log_activity function with the business's API key.
+  async function send(key, action, entity, entityId) {
+    const { data, error } = await sb.rpc('integration_log_activity', {
+      p_key: key, p_action: action, p_entity: entity, p_entity_id: entityId
+    });
+    if (error) throw new Error(error.message);
+    return data;
+  }
+
+  document.getElementById('login').onclick = async () => {
+    const key = document.getElementById('key').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const ok = document.getElementById('pass').value === 'demo';
+    try {
+      // The business's own system checks the password. Then it reports the result.
+      await send(key, ok ? 'login_success' : 'login_failed', 'user', email);
+      log(ok ? 'Signed in. Login recorded in CyberGuard.' : 'Wrong password. Failed login recorded in CyberGuard.');
+    } catch (e) { log('Could not send to CyberGuard: ' + e.message); }
+  };
+
+  document.getElementById('logout').onclick = async () => {
+    const key = document.getElementById('key').value.trim();
+    const email = document.getElementById('email').value.trim();
+    try { await send(key, 'logout', 'user', email); log('Signed out. Logout recorded.'); }
+    catch (e) { log('Could not send to CyberGuard: ' + e.message); }
+  };
+</script>
+</body>
+</html>
