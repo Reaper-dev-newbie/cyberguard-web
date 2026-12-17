@@ -80,7 +80,7 @@
             </button>
 
             <div class="sidebar-user">
-                <div class="user-avatar">BO</div>
+                <div class="user-avatar" id="userAvatar">BO</div>
 
                 <div class="user-info">
                     <strong id="sidebarUser">Business Owner</strong>
@@ -125,7 +125,7 @@
                     <i></i>
                 </button>
 
-                <div class="top-avatar">BO</div>
+                <div class="top-avatar" id="topAvatar">BO</div>
 
             </div>
 
@@ -166,8 +166,9 @@
                         <p>Your cybersecurity information and monitoring.</p>
                     </div>
 
-                    <div class="account-status">
-                        <span></span> Account Active
+                    <div class="account-status" id="accountStatus" data-status="">
+                        <span aria-hidden="true"></span>
+                        <b id="accountStatusText">Account Active</b>
                     </div>
 
                 </div>
@@ -449,29 +450,62 @@
 
                 <div class="panel profile-panel">
 
-                    <div class="profile-icon">⬡</div>
+                    <div class="profile-head">
 
-                    <div>
-                        <small>BUSINESS NAME</small>
-                        <h2 id="profileBusiness">Your Business</h2>
-                        <p>Customer / Business Owner Account</p>
+                        <div class="profile-icon" aria-hidden="true">⬡</div>
+
+                        <div class="profile-identity">
+                            <small>BUSINESS NAME</small>
+                            <h2 id="profileBusiness">Your Business</h2>
+                            <p id="profileBusinessMeta">Customer / Business Owner Account</p>
+                        </div>
+
+                        <div class="account-status" id="profileStatus" data-status="">
+                            <span aria-hidden="true"></span>
+                            <b id="profileStatusText">Account Active</b>
+                        </div>
+
                     </div>
 
                     <div class="profile-divider"></div>
 
-                    <div class="profile-field">
-                        <small>Account Role</small>
-                        <strong id="profileRole">Business Owner</strong>
-                    </div>
+                    <div class="profile-fields">
 
-                    <div class="profile-field">
-                        <small>Workspace Access</small>
-                        <strong>Own Business Only</strong>
-                    </div>
+                        <div class="profile-field">
+                            <small>Account Role</small>
+                            <strong id="profileRole">Business Owner</strong>
+                        </div>
 
-                    <div class="profile-field">
-                        <small>Security Monitoring</small>
-                        <strong>CyberGuard Connection Preview</strong>
+                        <div class="profile-field">
+                            <small>Business Type</small>
+                            <strong id="profileBusinessType">—</strong>
+                        </div>
+
+                        <div class="profile-field">
+                            <small>Email Address</small>
+                            <strong id="profileEmail">—</strong>
+                        </div>
+
+                        <div class="profile-field">
+                            <small>Contact Number</small>
+                            <strong id="profileContact">—</strong>
+                        </div>
+
+                        <div class="profile-field">
+                            <small>Workspace Access</small>
+                            <strong id="profileAccess">Own Business Only</strong>
+                        </div>
+
+                        <div class="profile-field">
+                            <small>Security Monitoring</small>
+                            <strong>CyberGuard Connection Preview</strong>
+                        </div>
+
+                        <div class="profile-field profile-field-wide">
+                            <small>Business Address</small>
+                            <strong id="profileAddress">—</strong>
+                        </div>
+
                     </div>
 
                 </div>

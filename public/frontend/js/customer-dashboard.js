@@ -22,6 +22,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     const businessName = $("#businessName");
     const sidebarBusiness = $("#sidebarBusiness");
     const profileBusiness = $("#profileBusiness");
+    const profileBusinessMeta = $("#profileBusinessMeta");
+    const profileBusinessType = $("#profileBusinessType");
+    const profileEmail = $("#profileEmail");
+    const profileContact = $("#profileContact");
+    const profileAddress = $("#profileAddress");
+    const profileAccess = $("#profileAccess");
+    const profileStatus = $("#profileStatus");
+    const profileStatusText = $("#profileStatusText");
+    const accountStatus = $("#accountStatus");
+    const accountStatusText = $("#accountStatusText");
+    const topAvatar = $("#topAvatar");
+    const userAvatar = $("#userAvatar");
 
     const pageTitle = $("#pageTitle");
     const currentDate = $("#currentDate");
@@ -51,6 +63,65 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     let toastTimer = null;
     let notificationLoading = false;
+
+    // =================================================
+    // DISPLAY HELPERS
+    // =================================================
+
+    const BUSINESS_STATUS_LABELS = {
+        approved: "Account Active",
+        active: "Account Active",
+        pending: "Pending Approval",
+        rejected: "Registration Rejected",
+        suspended: "Account Suspended"
+    };
+
+    const BUSINESS_STATUSES = [
+        "approved",
+        "active",
+        "pending",
+        "rejected",
+        "suspended"
+    ];
+
+    function formatRole(role) {
+        return String(role || "")
+            .replaceAll("_", " ")
+            .replace(/\b\w/g, letter => letter.toUpperCase());
+    }
+
+    function formatStatus(status) {
+        const value = String(status || "unknown").toLowerCase();
+        return BUSINESS_STATUS_LABELS[value] ||
+            "Status: " + value.replaceAll("_", " ");
+    }
+
+    function applyStatusBadge(badge, label, status) {
+        if (!badge) return;
+
+        const value = String(status || "unknown").toLowerCase();
+        const known = BUSINESS_STATUSES.includes(value);
+
+        badge.classList.remove(...BUSINESS_STATUSES, "unknown");
+        badge.classList.add(known ? value : "unknown");
+        badge.dataset.status = value;
+        badge.title = "Business status: " + value;
+
+        if (label) {
+            label.textContent = formatStatus(value);
+        }
+    }
+
+    function getInitials(name) {
+        const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+
+        if (!parts.length) return "BO";
+
+        const first = parts[0][0] || "";
+        const last = parts.length > 1 ? parts[parts.length - 1][0] : "";
+
+        return (first + last).toUpperCase().slice(0, 2) || "BO";
+    }
 
     // =================================================
     // TOAST
@@ -254,35 +325,88 @@ document.addEventListener("DOMContentLoaded", async () => {
                 profileBusiness.textContent = registeredName;
             }
 
-            // Business account status.
-            const accountStatus = $(".account-status");
+            const avatarInitials = getInitials(ownerName);
 
-            if (accountStatus) {
-                const statusSpan = accountStatus.querySelector("span");
-
-                const status = String(
-                    business.status || "unknown"
-                ).toLowerCase();
-
-                if (statusSpan) {
-                    if (["approved", "active"].includes(status)) {
-                        statusSpan.textContent = "Account Active";
-                    } else {
-                        statusSpan.textContent =
-                            "Account Status: " + business.status;
-                    }
-                }
+            if (topAvatar) {
+                topAvatar.textContent = avatarInitials;
             }
 
-            // Display customer role.
-            // Uses a dedicated element when available.
-            const roleElement = $("#profileRole") || $(".profile-field strong");
-
-            if (roleElement && profile.role) {
-                roleElement.textContent = String(profile.role)
-                    .replaceAll("_", " ")
-                    .replace(/\b\w/g, letter => letter.toUpperCase());
+            if (userAvatar) {
+                userAvatar.textContent = avatarInitials;
             }
+
+            // Business account status (overview banner + profile panel).
+            const businessStatus = String(
+                business.status || "unknown"
+            ).toLowerCase();
+
+            applyStatusBadge(
+                accountStatus,
+                accountStatusText,
+                businessStatus
+            );
+
+            applyStatusBadge(
+                profileStatus,
+                profileStatusText,
+                businessStatus
+            );
+
+            // Registered business details on the profile page.
+            const roleLabel = formatRole(profile.role) || "Business Owner";
+
+            if (profileBusinessMeta) {
+                profileBusinessMeta.textContent =
+                    business.business_type
+                        ? `${roleLabel} · ${business.business_type}`
+                        : "Customer / Business Owner Account";
+            }
+
+            if (profileBusinessType) {
+                profileBusinessType.textContent =
+                    business.business_type || "—";
+            }
+
+            if (profileEmail) {
+                profileEmail.textContent = business.email || "—";
+            }
+
+            if (profileContact) {
+                profileContact.textContent =
+                    business.contact_number || "—";
+            }
+
+            if (profileAddress) {
+                profileAddress.textContent = business.address || "—";
+            }
+
+            if (profileAccess) {
+                profileAccess.textContent =
+                    profile.role === "employee"
+                        ? "Assigned Business"
+                        : "Own Business Only";
+            }
+
+            // Display customer role in the profile panel.
+            const roleElement = $("#profileRole");
+
+            if (roleElement) {
+                roleElement.textContent = roleLabel;
+            }
+
+            // Share the loaded customer data with the other dashboard scripts
+            // (for example customer-security.js).
+            window.CG_CUSTOMER = {
+                user: currentUser,
+                profile: currentProfile,
+                business: currentBusiness
+            };
+
+            document.dispatchEvent(
+                new CustomEvent("cg:customer-ready", {
+                    detail: window.CG_CUSTOMER
+                })
+            );
 
             console.log("Customer profile loaded:", currentProfile);
             console.log("Registered business loaded:", currentBusiness);
