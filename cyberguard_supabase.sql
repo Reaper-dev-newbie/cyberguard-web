@@ -62,6 +62,17 @@ create or replace function is_manager() returns boolean   -- owner or IT officer
 language sql stable security definer set search_path = public as
 $$ select coalesce(current_user_role() in ('business_owner','business_admin'), false) $$;
 
+-- ---------- Subscription & payments ----------
+create table subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  business_id uuid not null references businesses(id),
+  plan_id uuid not null references subscription_plans(id),
+  status sub_status not null,
+  starts_at timestamptz not null, expires_at timestamptz not null,
+  created_at timestamptz not null default now()
+);
+create index on subscriptions(business_id, expires_at);
+
 create or replace function has_active_subscription(b uuid) returns boolean
 language sql stable security definer set search_path = public as
 $$ select exists (
@@ -75,17 +86,6 @@ $$ select coalesce((select (p.features ->> feature)::boolean
      from subscriptions s join subscription_plans p on p.id = s.plan_id
      where s.business_id = b and s.status in ('trial','active') and s.expires_at > now()
      order by s.expires_at desc limit 1), false) $$;
-
--- ---------- Subscription & payments ----------
-create table subscriptions (
-  id uuid primary key default gen_random_uuid(),
-  business_id uuid not null references businesses(id),
-  plan_id uuid not null references subscription_plans(id),
-  status sub_status not null,
-  starts_at timestamptz not null, expires_at timestamptz not null,
-  created_at timestamptz not null default now()
-);
-create index on subscriptions(business_id, expires_at);
 
 create table payments (
   id uuid primary key default gen_random_uuid(),

@@ -18,7 +18,7 @@ create policy employee_invites_read on public.employee_invites for select to aut
   using (business_id = public.current_business_id() and public.is_manager());
 
 create or replace function public.create_employee_invite(p_email text default null) returns text
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare raw text; b uuid := current_business_id();
 begin
   if not is_manager() or b is null or not has_active_subscription(b) then raise exception 'not authorized'; end if;
@@ -33,7 +33,7 @@ grant execute on function public.create_employee_invite(text) to authenticated;
 
 -- Signup trigger: business owners as before, employees now join with a valid invite code.
 create or replace function public.cg_handle_business_signup()
-returns trigger language plpgsql security definer set search_path = public as $$
+returns trigger language plpgsql security definer set search_path = public, extensions as $$
 declare
   new_business_id uuid;
   meta jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
@@ -66,9 +66,21 @@ begin
     raise exception 'CyberGuard registration requires owner name and business name';
   end if;
 
-  insert into public.businesses(name, business_type, address, email, contact_number, status)
-  values (business_name, nullif(trim(meta ->> 'business_type'), ''), nullif(trim(meta ->> 'business_address'), ''),
-    new.email, nullif(trim(meta ->> 'business_contact'), ''), 'pending')
+  insert into public.businesses(name, business_type, address, email, contact_number, annual_revenue, status)
+  values (
+    business_name,
+    nullif(trim(meta ->> 'business_type'), ''),
+    nullif(trim(meta ->> 'business_address'), ''),
+    new.email,
+    nullif(trim(meta ->> 'business_contact'), ''),
+    case
+      when coalesce(meta ->> 'annual_revenue', '') ~ '^[0-9]+(\.[0-9]{1,2})?$'
+        then case when (meta ->> 'annual_revenue')::numeric <= 3000000
+                  then (meta ->> 'annual_revenue')::numeric else null end
+      else null
+    end,
+    'pending'
+  )
   returning id into new_business_id;
 
   insert into public.profiles(id, business_id, full_name, role, is_active)

@@ -2,6 +2,6 @@
 /* CyberGuard Supabase Configuration */
 
 window.CYBERGUARD_SUPABASE = {
-  url: 'https://lafxrcgeytctibhvtwkv.supabase.co',
-  anonKey: 'sb_publishable_QG_RlK5NdkVZUXk03yAM6w_kQ4S3aA1'
+  url: 'https://ngwtwzwlusujhypgvhld.supabase.co',
+  anonKey: 'sb_publishable_RJUtW97XiHquEnDCLZQqqA_woApVhb7'
 };

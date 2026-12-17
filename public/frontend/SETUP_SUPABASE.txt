@@ -12,8 +12,11 @@ FILES
 2) Keep your existing CSS files in public/frontend/css/ (login.css, register.css, home.css).
 3) In js/supabase-config.js, replace YOUR_SUPABASE_PROJECT_URL and YOUR_SUPABASE_ANON_PUBLIC_KEY.
    Use Project URL and anon/public key only. NEVER use service_role in frontend files.
-4) Run cyberguard_supabase_additive_patch.sql once in Supabase SQL Editor.
-   This is an additive patch; it does not reset or drop your existing tables/data/RPCs.
+4) For a brand-new Supabase project: open SQL Editor and run the entire
+   cyberguard_setup_all.sql file once (includes schema, Super Admin policies,
+   employee invites, access fixes, messaging tables/RPC, and notification trigger).
+   For an existing project, run only the missing individual *.sql files in the order
+   listed in README.md. These scripts are not additive on a populated database.
 5) In login.html, after the Supabase CDN script, include:
    <script src="js/supabase-config.js"></script>
    <script src="js/common.js"></script>

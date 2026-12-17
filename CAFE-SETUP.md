@@ -13,17 +13,17 @@ Copy the returned `cg_...` value. It is shown only once.
 
 ## 2. Deploy the bridge (Supabase CLI)
     supabase login
-    supabase link --project-ref lafxrcgeytctibhvtwkv
+    supabase link --project-ref ngwtwzwlusujhypgvhld
     supabase secrets set CYBERGUARD_KEY=cg_PASTE_KEY_HERE
     supabase functions deploy cafe-bridge --no-verify-jwt
 
 `--no-verify-jwt` is needed because the cafe sends no Supabase login. The HMAC signature is the check.
 
 The bridge URL is:
-    https://lafxrcgeytctibhvtwkv.supabase.co/functions/v1/cafe-bridge
+    https://ngwtwzwlusujhypgvhld.supabase.co/functions/v1/cafe-bridge
 
 ## 3. Cafe: register the webhook (cafe owner, admin key)
-    $body = @{ url = 'https://lafxrcgeytctibhvtwkv.supabase.co/functions/v1/cafe-bridge';
+    $body = @{ url = 'https://ngwtwzwlusujhypgvhld.supabase.co/functions/v1/cafe-bridge';
                events = @('order.paid','order.cancelled','order.status_changed','menu.updated','business.updated') } | ConvertTo-Json
     $hook = Invoke-RestMethod -Method Post http://CAFE-ADDRESS/api/v1/webhooks `
       -Headers @{ 'X-API-Key' = 'ADMIN_KEY' } -ContentType 'application/json' -Body $body

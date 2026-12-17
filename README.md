@@ -68,16 +68,39 @@ Prerequisites: Node.js 20+ and npm.
 
 ## Database setup (Supabase)
 
-Run the SQL files in **Supabase Dashboard → SQL Editor**, in this order:
+### Fresh/empty project (recommended)
+
+1. Open **Supabase Dashboard → SQL Editor → New query**.
+2. Paste the **entire** [`cyberguard_setup_all.sql`](cyberguard_setup_all.sql) and click **Run** once.
+   It is wrapped in one transaction and sets up the core schema, RLS, Super Admin policies, signup triggers, employee invites, approval-based access, activity logs, starter training, messaging tables, `cg_get_active_super_admin()`, notification trigger, and realtime publication.
+3. A successful run ends with **Success. No rows returned**. If anything fails, the whole transaction rolls back.
+
+Do **not** re-run `cyberguard_setup_all.sql` on a database that already has CyberGuard data (the core schema creates types/tables/policies from scratch).
+
+### Existing project / individual files
+
+For a project that already has some CyberGuard tables, apply only the missing files in this order:
 
 1. `cyberguard_supabase.sql` — core schema, RLS, RPCs, seed subscription plans
-2. `cyberguard_supabase_additive_patch.sql` — Super Admin read policies + signup trigger
-3. `cyberguard_employees.sql` — employee invites
-4. `cyberguard_fix_requirements.sql` — access based on business approval
-5. `cyberguard-messaging-schema.sql`
-6. `cyberguard-messaging-notifications.sql`
+2. `cyberguard_supabase_additive_patch.sql` — Super Admin read policies + initial signup trigger
+3. `cyberguard_fix_requirements.sql` — approval-based access, employee limit, activity logs, starter training
+4. `cyberguard_employees.sql` — employee invites + final signup trigger
+5. `cyberguard-messaging-schema.sql` — app-compatible conversations/messages + `cg_get_active_super_admin()`
+6. `cyberguard-messaging-notifications.sql` — message notification trigger + realtime
 
 The SQL files are not executed automatically by the app.
+
+### Supabase Dashboard auth settings
+
+| Setting | Where in Supabase Dashboard | Value |
+| --- | --- | --- |
+| Confirm email (for local testing) | **Authentication → Sign In / Providers → Email** | Turn **OFF** to test signup immediately, or keep it **ON** and click the emailed confirmation link |
+| TOTP multi-factor auth | **Authentication → Multi-Factor Auth** | Ensure TOTP enrollment + verification are enabled (usually on by default) |
+| Site URL | **Authentication → URL Configuration** | `http://localhost:3000` |
+| Redirect URLs | **Authentication → URL Configuration** | Add `http://localhost:3000/**` (or add `http://localhost:3000/frontend/login.html`, `.../register.html`, and `.../join.html`) |
+
+If a section is hard to find, use the direct dashboard paths:
+`/project/<project-ref>/sql/new`, `/auth/providers`, `/auth/mfa`, `/auth/url-configuration`, `/auth/users`.
 
 ### Roles and routing
 

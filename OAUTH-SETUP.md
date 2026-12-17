@@ -2,7 +2,7 @@
 
 The social buttons on `login.html` and `register.html` are wired in code.
 They only work after each provider is enabled in the **Supabase Dashboard** for
-project `lafxrcgeytctibhvtwkv` — that part cannot be done from this repo.
+project `ngwtwzwlusujhypgvhld` — that part cannot be done from this repo.
 
 > Current status: the project's `/auth/v1/settings` endpoint reports
 > `google: false`, `facebook: false`, `apple: false`. Until a provider is
@@ -32,7 +32,7 @@ Give this URL to Google, Facebook, and Apple as the authorized redirect /
 callback URI:
 
 ```
-https://lafxrcgeytctibhvtwkv.supabase.co/auth/v1/callback
+https://ngwtwzwlusujhypgvhld.supabase.co/auth/v1/callback
 ```
 
 ## 3. Google
@@ -47,7 +47,7 @@ https://lafxrcgeytctibhvtwkv.supabase.co/auth/v1/callback
      - `http://localhost:3000`
      - your production origin (for example `https://your-production-domain`)
    - **Authorized redirect URIs:**
-     - `https://lafxrcgeytctibhvtwkv.supabase.co/auth/v1/callback`
+     - `https://ngwtwzwlusujhypgvhld.supabase.co/auth/v1/callback`
 3. Copy the **Client ID** and **Client secret**.
 4. Supabase Dashboard → **Authentication** → **Sign In / Providers** → **Google**:
    - Enable the provider.
@@ -57,7 +57,7 @@ https://lafxrcgeytctibhvtwkv.supabase.co/auth/v1/callback
 
 1. Go to [Meta for Developers](https://developers.facebook.com/apps/) → **Create App**.
 2. Add the **Facebook Login** product, then open **Facebook Login → Settings**:
-   - **Valid OAuth Redirect URIs:** `https://lafxrcgeytctibhvtwkv.supabase.co/auth/v1/callback`
+   - **Valid OAuth Redirect URIs:** `https://ngwtwzwlusujhypgvhld.supabase.co/auth/v1/callback`
    - Enable Client OAuth Login and Web OAuth Login → **Save changes**.
 3. Open **Use Cases** → **Authentication and Account Creation** → edit and make sure
    `public_profile` and `email` are added. Without `email`, Facebook does not
@@ -78,8 +78,8 @@ Requires a paid Apple Developer Program membership.
    - Create an **App ID** (if needed) and a **Services ID** (for example `com.yourteam.cyberguard.web`).
    - Enable **Sign in with Apple** on the Services ID.
    - Configure the Services ID website URLs:
-     - Domains: `lafxrcgeytctibhvtwkv.supabase.co`
-     - Return URL: `https://lafxrcgeytctibhvtwkv.supabase.co/auth/v1/callback`
+     - Domains: `ngwtwzwlusujhypgvhld.supabase.co`
+     - Return URL: `https://ngwtwzwlusujhypgvhld.supabase.co/auth/v1/callback`
    - Under **Keys**, create a key with **Sign in with Apple** enabled and download
      the `.p8` file (it can only be downloaded once). Note the **Key ID** and your **Team ID**.
 2. Supabase Dashboard → **Authentication** → **Sign In / Providers** → **Apple**:
@@ -123,7 +123,7 @@ Requires a paid Apple Developer Program membership.
 |---|---|
 | "Google sign-in is not enabled yet..." | Enable the provider in Supabase → Authentication → Sign In / Providers. |
 | "redirect URL is not allowed" | Add the login/register page URLs under Authentication → URL Configuration → Redirect URLs. |
-| "Redirect URI mismatch" (from Facebook) | The Valid OAuth Redirect URI in the Meta app must be exactly `https://lafxrcgeytctibhvtwkv.supabase.co/auth/v1/callback`. |
+| "Redirect URI mismatch" (from Facebook) | The Valid OAuth Redirect URI in the Meta app must be exactly `https://ngwtwzwlusujhypgvhld.supabase.co/auth/v1/callback`. |
 | "email is not provided" / missing email from Facebook | Add the `email` permission in the Meta app's use case. |
 | An existing email/password user gets a separate account when using Google | Supabase normally auto-links identities with the same email. Make sure the email is verified and the account was created with the same email address. |
 

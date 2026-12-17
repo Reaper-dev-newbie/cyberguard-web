@@ -53,3 +53,86 @@ select v.t,v.p,v.c,v.q::jsonb from (values
 ('Safe device use','Devices','Lock your screen, install updates, and report a lost device right away.','[{"q":"You lost a work phone. When do you report it?","options":["Immediately","Next week"],"answer":0}]'),
 ('Reporting incidents','Reporting','Report anything unusual, even if unsure. Say what happened, when, and what was affected.','[{"q":"You are unsure it is an incident. What now?","options":["Ignore it","Report it"],"answer":1}]')
 ) v(t,p,c,q) where not exists(select 1 from public.training_modules m where m.title=v.t);
+
+-- Employee limit now follows the approval-based access model:
+-- approved/active businesses can add employees up to their active plan limit,
+-- or the lowest active plan limit when no paid/trial subscription exists yet.
+create or replace function public.check_employee_limit() returns trigger
+language plpgsql security definer set search_path=public as $$
+declare
+  lim int;
+  cnt int;
+begin
+  if new.role = 'business_owner' then return new; end if;
+
+  if not exists (
+    select 1 from public.businesses b
+    where b.id = new.business_id and b.status in ('approved','active')
+  ) then
+    raise exception 'business must be approved before adding employees';
+  end if;
+
+  select p.max_employees into lim
+  from public.subscriptions s
+  join public.subscription_plans p on p.id = s.plan_id
+  where s.business_id = new.business_id
+    and s.status in ('trial','active')
+    and s.expires_at > now()
+  order by s.expires_at desc
+  limit 1;
+
+  if lim is null then
+    select p.max_employees into lim
+    from public.subscription_plans p
+    where p.is_active
+    order by p.price_php asc
+    limit 1;
+  end if;
+
+  if lim is null then lim := 3; end if;
+
+  if new.is_active then
+    select count(*) into cnt
+    from public.profiles
+    where business_id = new.business_id
+      and role <> 'business_owner'
+      and is_active = true;
+
+    if cnt >= lim then
+      raise exception 'employee limit reached (maximum %)', lim;
+    end if;
+  end if;
+
+  return new;
+end $$;
+
+-- Only a Super Admin (or service_role) may change business approval fields.
+-- Owners may still edit their own business details through the owner policy.
+create or replace function public.protect_business_status() returns trigger
+language plpgsql security definer set search_path=public as $$
+begin
+  if auth.role() <> 'service_role' and not public.is_super_admin() then
+    if new.status is distinct from old.status
+       or new.approved_by is distinct from old.approved_by
+       or new.approved_at is distinct from old.approved_at then
+      raise exception 'business status can only be changed by a super admin';
+    end if;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists trg_protect_business_status on public.businesses;
+create trigger trg_protect_business_status
+before update on public.businesses
+for each row execute function public.protect_business_status();
+
+-- Tighten training module write policies: inserts must also require manager/super admin.
+drop policy if exists tm_write on public.training_modules;
+create policy tm_write on public.training_modules for all
+  using (business_id = current_business_id() and is_manager())
+  with check (business_id = current_business_id() and is_manager());
+
+drop policy if exists tm_admin on public.training_modules;
+create policy tm_admin on public.training_modules for all
+  using (is_super_admin() and business_id is null)
+  with check (is_super_admin() and business_id is null);
