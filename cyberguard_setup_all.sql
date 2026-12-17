@@ -410,6 +410,22 @@ create policy "tenant files read" on storage.objects for select using (
 create policy "tenant files insert" on storage.objects for insert with check (
   bucket_id in ('evidence','payment-proofs','logos') and (storage.foldername(name))[1] = current_business_id()::text);
 
+-- ---------- API role privileges ----------
+-- New Supabase projects only give anon/authenticated/service_role TRUNCATE,
+-- REFERENCES, TRIGGER and MAINTAIN on public tables by default, so table and
+-- sequence DML must be granted explicitly. RLS still decides which rows each
+-- role can read or change.
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to anon, authenticated, service_role;
+grant usage, select, update on all sequences in schema public to anon, authenticated, service_role;
+
+-- Future tables/sequences created by the setup role in public (employee
+-- invites, conversations, messages) receive the same API grants.
+alter default privileges in schema public
+  grant select, insert, update, delete on tables to anon, authenticated, service_role;
+alter default privileges in schema public
+  grant usage, select, update on sequences to anon, authenticated, service_role;
+
 -- ---------- Seed (SAMPLE values - edit prices/features in Super Admin panel) ----------
 insert into subscription_plans(name, price_php, duration_days, max_employees, features) values
  ('Basic',    499, 30,  3, '{"pdf_reports":false,"email_notifications":false,"advanced_monitoring":false,"advanced_analytics":false}'),
@@ -665,6 +681,7 @@ create table if not exists public.employee_invites (
   used_at timestamptz
 );
 alter table public.employee_invites enable row level security;
+grant select, insert, update, delete on table public.employee_invites to anon, authenticated, service_role;
 drop policy if exists employee_invites_read on public.employee_invites;
 create policy employee_invites_read on public.employee_invites for select to authenticated
   using (business_id = public.current_business_id() and public.is_manager());
@@ -681,7 +698,7 @@ begin
   return raw;
 end $$;
 revoke all on function public.create_employee_invite(text) from public, anon;
-grant execute on function public.create_employee_invite(text) to authenticated;
+grant execute on function public.create_employee_invite(text) to authenticated, service_role;
 
 -- Signup trigger: business owners as before, employees now join with a valid invite code.
 create or replace function public.cg_handle_business_signup()
@@ -787,6 +804,9 @@ create index if not exists cg_messages_recipient_unread_idx
 alter table public.conversations enable row level security;
 alter table public.messages enable row level security;
 
+grant select, insert, update, delete on table public.conversations to anon, authenticated, service_role;
+grant select, insert, update, delete on table public.messages to anon, authenticated, service_role;
+
 -- Security-definer helpers avoid nested profiles RLS blocking an owner from
 -- looking up the Super Admin recipient (profiles are otherwise tenant-private).
 create or replace function public.cg_is_active_business_owner(p_business_id uuid)
@@ -807,7 +827,7 @@ as $$
 $$;
 
 revoke all on function public.cg_is_active_business_owner(uuid) from public, anon;
-grant execute on function public.cg_is_active_business_owner(uuid) to authenticated;
+grant execute on function public.cg_is_active_business_owner(uuid) to authenticated, service_role;
 
 create or replace function public.cg_can_send_message(p_business_id uuid, p_recipient_id uuid)
 returns boolean
@@ -850,7 +870,7 @@ as $$
 $$;
 
 revoke all on function public.cg_can_send_message(uuid, uuid) from public, anon;
-grant execute on function public.cg_can_send_message(uuid, uuid) to authenticated;
+grant execute on function public.cg_can_send_message(uuid, uuid) to authenticated, service_role;
 
 -- Conversations: Super Admin can see all; a Business Owner sees only their own.
 drop policy if exists cg_conversations_select on public.conversations;
@@ -909,7 +929,7 @@ using (recipient_id = (select auth.uid()))
 with check (recipient_id = (select auth.uid()));
 
 -- Recipients may only toggle is_read; message content/sender/recipient stay immutable.
-revoke update on public.messages from authenticated;
+revoke update on public.messages from anon, authenticated;
 grant update (is_read) on public.messages to authenticated;
 
 -- Lets a logged-in Business Owner find the active Super Admin to message.
@@ -929,7 +949,7 @@ as $$
 $$;
 
 revoke all on function public.cg_get_active_super_admin() from public, anon;
-grant execute on function public.cg_get_active_super_admin() to authenticated;
+grant execute on function public.cg_get_active_super_admin() to authenticated, service_role;
 
 notify pgrst, 'reload schema';
 

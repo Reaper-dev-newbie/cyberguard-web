@@ -13,6 +13,7 @@ create table if not exists public.employee_invites (
   used_at timestamptz
 );
 alter table public.employee_invites enable row level security;
+grant select, insert, update, delete on table public.employee_invites to anon, authenticated, service_role;
 drop policy if exists employee_invites_read on public.employee_invites;
 create policy employee_invites_read on public.employee_invites for select to authenticated
   using (business_id = public.current_business_id() and public.is_manager());
@@ -29,7 +30,7 @@ begin
   return raw;
 end $$;
 revoke all on function public.create_employee_invite(text) from public, anon;
-grant execute on function public.create_employee_invite(text) to authenticated;
+grant execute on function public.create_employee_invite(text) to authenticated, service_role;
 
 -- Signup trigger: business owners as before, employees now join with a valid invite code.
 create or replace function public.cg_handle_business_signup()

@@ -387,6 +387,22 @@ create policy "tenant files read" on storage.objects for select using (
 create policy "tenant files insert" on storage.objects for insert with check (
   bucket_id in ('evidence','payment-proofs','logos') and (storage.foldername(name))[1] = current_business_id()::text);
 
+-- ---------- API role privileges ----------
+-- New Supabase projects only give anon/authenticated/service_role TRUNCATE,
+-- REFERENCES, TRIGGER and MAINTAIN on public tables by default, so table and
+-- sequence DML must be granted explicitly. RLS still decides which rows each
+-- role can read or change.
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to anon, authenticated, service_role;
+grant usage, select, update on all sequences in schema public to anon, authenticated, service_role;
+
+-- Future tables/sequences created by the setup role in public (employee
+-- invites, conversations, messages) receive the same API grants.
+alter default privileges in schema public
+  grant select, insert, update, delete on tables to anon, authenticated, service_role;
+alter default privileges in schema public
+  grant usage, select, update on sequences to anon, authenticated, service_role;
+
 -- ---------- Seed (SAMPLE values - edit prices/features in Super Admin panel) ----------
 insert into subscription_plans(name, price_php, duration_days, max_employees, features) values
  ('Basic',    499, 30,  3, '{"pdf_reports":false,"email_notifications":false,"advanced_monitoring":false,"advanced_analytics":false}'),

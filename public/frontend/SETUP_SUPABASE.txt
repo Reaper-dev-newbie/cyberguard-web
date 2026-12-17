@@ -14,7 +14,11 @@ FILES
    Use Project URL and anon/public key only. NEVER use service_role in frontend files.
 4) For a brand-new Supabase project: open SQL Editor and run the entire
    cyberguard_setup_all.sql file once (includes schema, Super Admin policies,
-   employee invites, access fixes, messaging tables/RPC, and notification trigger).
+   employee invites, access fixes, messaging tables/RPC, notification trigger,
+   and the API role GRANTs required by new Supabase projects).
+   If the "Potential issues detected" modal appears, click "Run without RLS"
+   (the script enables RLS on every table itself). On a database created
+   before the GRANTs were added, run cyberguard_grants_fix.sql once.
    For an existing project, run only the missing individual *.sql files in the order
    listed in README.md. These scripts are not additive on a populated database.
 5) In login.html, after the Supabase CDN script, include:

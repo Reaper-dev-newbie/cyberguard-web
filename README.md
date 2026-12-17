@@ -74,8 +74,14 @@ Prerequisites: Node.js 20+ and npm.
 2. Paste the **entire** [`cyberguard_setup_all.sql`](cyberguard_setup_all.sql) and click **Run** once.
    It is wrapped in one transaction and sets up the core schema, RLS, Super Admin policies, signup triggers, employee invites, approval-based access, activity logs, starter training, messaging tables, `cg_get_active_super_admin()`, notification trigger, and realtime publication.
 3. A successful run ends with **Success. No rows returned**. If anything fails, the whole transaction rolls back.
+   - If Supabase shows the **Potential issues detected** modal, click **Run without RLS** (yellow), not **Run and enable RLS**. The script creates tables first and enables RLS on every table a few statements later, which is why the generic warning appears.
+   - New Supabase projects no longer grant `SELECT/INSERT/UPDATE/DELETE` on public tables (or `USAGE` on sequences) to `anon`, `authenticated`, and `service_role` by default. The setup SQL now includes those grants explicitly; without them PostgREST returns `42501 permission denied for table ...`.
 
 Do **not** re-run `cyberguard_setup_all.sql` on a database that already has CyberGuard data (the core schema creates types/tables/policies from scratch).
+
+### Fixing grants on a database created before the grants were added
+
+If your CyberGuard schema was already created on a new Supabase project and REST calls return `401 / 42501 permission denied for table ...`, run [`cyberguard_grants_fix.sql`](cyberguard_grants_fix.sql) once in the SQL Editor. It is safe to re-run and does not touch data or schema.
 
 ### Existing project / individual files
 
@@ -87,6 +93,8 @@ For a project that already has some CyberGuard tables, apply only the missing fi
 4. `cyberguard_employees.sql` — employee invites + final signup trigger
 5. `cyberguard-messaging-schema.sql` — app-compatible conversations/messages + `cg_get_active_super_admin()`
 6. `cyberguard-messaging-notifications.sql` — message notification trigger + realtime
+
+If the schema already existed on a new Supabase project before the API grants were added, also run `cyberguard_grants_fix.sql` (idempotent) so `anon`, `authenticated`, and `service_role` can use the tables and sequences through PostgREST.
 
 The SQL files are not executed automatically by the app.
 

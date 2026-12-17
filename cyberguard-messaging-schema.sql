@@ -39,6 +39,9 @@ create index if not exists cg_messages_recipient_unread_idx
 alter table public.conversations enable row level security;
 alter table public.messages enable row level security;
 
+grant select, insert, update, delete on table public.conversations to anon, authenticated, service_role;
+grant select, insert, update, delete on table public.messages to anon, authenticated, service_role;
+
 -- Security-definer helpers avoid nested profiles RLS blocking an owner from
 -- looking up the Super Admin recipient (profiles are otherwise tenant-private).
 create or replace function public.cg_is_active_business_owner(p_business_id uuid)
@@ -59,7 +62,7 @@ as $$
 $$;
 
 revoke all on function public.cg_is_active_business_owner(uuid) from public, anon;
-grant execute on function public.cg_is_active_business_owner(uuid) to authenticated;
+grant execute on function public.cg_is_active_business_owner(uuid) to authenticated, service_role;
 
 create or replace function public.cg_can_send_message(p_business_id uuid, p_recipient_id uuid)
 returns boolean
@@ -102,7 +105,7 @@ as $$
 $$;
 
 revoke all on function public.cg_can_send_message(uuid, uuid) from public, anon;
-grant execute on function public.cg_can_send_message(uuid, uuid) to authenticated;
+grant execute on function public.cg_can_send_message(uuid, uuid) to authenticated, service_role;
 
 -- Conversations: Super Admin can see all; a Business Owner sees only their own.
 drop policy if exists cg_conversations_select on public.conversations;
@@ -161,7 +164,7 @@ using (recipient_id = (select auth.uid()))
 with check (recipient_id = (select auth.uid()));
 
 -- Recipients may only toggle is_read; message content/sender/recipient stay immutable.
-revoke update on public.messages from authenticated;
+revoke update on public.messages from anon, authenticated;
 grant update (is_read) on public.messages to authenticated;
 
 -- Lets a logged-in Business Owner find the active Super Admin to message.
@@ -181,6 +184,6 @@ as $$
 $$;
 
 revoke all on function public.cg_get_active_super_admin() from public, anon;
-grant execute on function public.cg_get_active_super_admin() to authenticated;
+grant execute on function public.cg_get_active_super_admin() to authenticated, service_role;
 
 notify pgrst, 'reload schema';
